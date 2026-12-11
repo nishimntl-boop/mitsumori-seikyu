@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="見積・受注・請求管理アプリ">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>見積・受注・請求管理</title>
+  <style>
+    *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,"Noto Sans JP",sans-serif;background:#f2f5f9;color:#172b4d}
+    #app{height:100%;display:flex;flex-direction:column}.bar{height:44px;flex:0 0 44px;background:#172b4d;color:white;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:14px}
+    #frame{border:0;width:100%;height:calc(100% - 44px);background:white;flex:1}.notice{padding:24px;line-height:1.7;max-width:720px;margin:30px auto}.notice code{word-break:break-all;background:#e8edf4;padding:2px 5px;border-radius:4px}
+    .fallback{color:#2459a6;font-weight:600}
+  </style>
+  <script src="./config.js"></script>
+</head>
+<body>
+<div id="app">
+  <div class="bar">見積・受注・請求管理</div>
+  <div id="setup" class="notice" hidden>
+    <h2>接続先URLの設定が必要です</h2>
+    <p><code>config.js</code> の <code>GAS_APP_URL</code> に、公開済みGoogle Apps ScriptのウェブアプリURLを設定してください。</p>
+    <p>設定後、このページを再読み込みしてください。</p>
+  </div>
+  <iframe id="frame" title="見積・受注・請求管理" allow="clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+<script>
+(() => {
+  const url = String(window.GAS_APP_URL || '').trim();
+  const frame = document.getElementById('frame');
+  if (!url || !/^https:\/\/script\.google\.com\/macros\/s\//.test(url)) {
+    frame.hidden = true;
+    document.getElementById('setup').hidden = false;
+    return;
+  }
+  frame.src = url;
+  frame.addEventListener('error', () => {
+    const box = document.createElement('div');
+    box.className = 'notice';
+    box.textContent = 'アプリを読み込めません。ネット接続とGASの公開設定を確認してください。';
+    document.getElementById('app').appendChild(box);
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
